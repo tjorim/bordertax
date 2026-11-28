@@ -68,6 +68,7 @@ allowed scopes are listed in `release.config.json`, and `check` validates `[Unre
 
 ### Internal
 
+- Pin `@vitest/coverage-v8` exactly and let `typescript` use a caret range, like the other apps; the lockfile still fixes the versions.
 - Prove that input schema version 2 changes no figure: `tests/tax/migration.test.ts` migrates version 1 inputs for every income year (sick days, deductions, mortgage, assessment figures, zero workdays) and checks the headline results against the version 1 engine to the cent; when the change was made the complete results of 91 calculations and 7 comparisons were also compared field by field and differed only in the renamed fields. The ACV golden tests pass to the cent with only the input names changed.
 - Adopt `FieldSet` and `FieldLegend` from the registry `field` component to group inputs per source document (recorded in `docs/shadcn-adoption-audit.md`).
 - Add golden tests for the ACV telework-session worked examples (income year 2025, with and without sick days) and document that ACV's premium/tax split differs from the Belastingdienst split by about €206.
