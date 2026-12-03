@@ -4,7 +4,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { version } from "../package.json";
 import { createServer } from "./server";
-import { clientKey, RequestRateLimiter } from "./rate-limit";
+import { clientKey, RequestRateLimiter, trustedProxy } from "./rate-limit";
 
 const bodyLimit = 64 * 1024;
 /** Path without query string or trailing slash, so `/mcp`, `/mcp/` and `/mcp?x=1` all match. */
@@ -59,6 +59,7 @@ export function startHttpServer({
   host = process.env.HOST ?? "0.0.0.0",
   rateLimitPerMinute = Number(process.env.MCP_RATE_LIMIT_PER_MINUTE ?? 60),
   rateLimitEnabled = readRateLimitEnabled(),
+  trustedProxyIp = process.env.MCP_RATE_LIMIT_TRUSTED_PROXY_IP ?? "",
   allowedOrigins = (process.env.MCP_ALLOWED_ORIGINS ?? "")
     .split(",")
     .map((s) => s.trim())
@@ -69,8 +70,10 @@ export function startHttpServer({
   allowedOrigins?: string[];
   rateLimitPerMinute?: number;
   rateLimitEnabled?: boolean;
+  trustedProxyIp?: string;
 } = {}) {
   const limiter = new RequestRateLimiter(rateLimitPerMinute);
+  const proxy = trustedProxy(trustedProxyIp);
   const server = createHttpServer(
     { headersTimeout: 10_000, requestTimeout: 30_000 },
     async (req, res) => {
@@ -87,12 +90,8 @@ export function startHttpServer({
         // MCP and its computed manifest share one IP bucket. Queries, trailing
         // slashes and methods cannot create fresh buckets; health is exempt.
         if (rateLimitEnabled && (path === "/mcp" || path === "/api/mcp/capabilities")) {
-          const forwarded = req.headers["x-real-ip"];
           const result = limiter.take(
-            clientKey(
-              req.socket.remoteAddress,
-              typeof forwarded === "string" ? forwarded : undefined,
-            ),
+            clientKey(req.socket.remoteAddress, req.headersDistinct["x-real-ip"], proxy),
           );
           for (const [name, value] of Object.entries(result.headers)) res.setHeader(name, value);
           if (!result.allowed) {

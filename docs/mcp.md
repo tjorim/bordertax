@@ -94,11 +94,12 @@ and `dist-mcp/http.mjs` for HTTP. Neither enters the web bundle. The container
 runs only the HTTP bundle as a non-root user. SIGTERM and SIGINT stop accepting
 requests and allow up to five seconds for active responses to finish.
 
-| Environment variable  | Default   | Meaning                                     |
-| --------------------- | --------- | ------------------------------------------- |
-| `PORT`                | `8080`    | HTTP listening port                         |
-| `HOST`                | `0.0.0.0` | HTTP bind address                           |
-| `MCP_ALLOWED_ORIGINS` | empty     | Comma-separated exact allowed Origin values |
+| Environment variable              | Default   | Meaning                                                                                                                      |
+| --------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                            | `8080`    | HTTP listening port                                                                                                          |
+| `HOST`                            | `0.0.0.0` | HTTP bind address                                                                                                            |
+| `MCP_ALLOWED_ORIGINS`             | empty     | Comma-separated exact allowed Origin values                                                                                  |
+| `MCP_RATE_LIMIT_TRUSTED_PROXY_IP` | empty     | Exact private IP address of the reverse proxy whose `X-Real-IP` names the client; see [rate limit](#http-request-rate-limit) |
 
 Requests without an Origin header are accepted. Requests carrying an Origin
 are rejected unless it exactly matches an allow-list entry; the empty default
@@ -106,9 +107,10 @@ rejects all such requests. This is Origin validation, not browser CORS support.
 Headers have a 10-second timeout and requests a 30-second timeout, with a
 30-second socket inactivity timeout.
 
-`GET /healthz` returns `{"status":"ok"}`. `GET /api/mcp/capabilities` exposes the
-MCP capability contract v1 manifest, derived from registered tool metadata,
-with read effects, no confirmation required, and empty access requirements.
+`GET /healthz` returns `status`, `version` and `commit`.
+`GET /api/mcp/capabilities` exposes the MCP capability contract v1 manifest,
+derived from registered tool metadata, with read effects, no confirmation
+required, and empty access requirements.
 
 ## Tools and examples
 
@@ -289,11 +291,20 @@ Configure `MCP_RATE_LIMIT_PER_MINUTE` as a positive integer. Set
 settings fail startup. Counters are process-local fixed windows, reset on
 restart, and retain at most 10,000 active client buckets. Capacity rejects new
 clients rather than evicting active ones. Add shared storage before multiple
-workers/replicas. The private Docker peer is trusted to replace `X-Real-IP`;
-public peers cannot select a key and malformed headers fall back to the peer.
-IPv4-mapped addresses normalize to IPv4 and IPv6 subscribers share a /64.
-Keep the service private behind Caddy. The approved Cloudflare edge limit
-remains useful as an outer backstop, not a replacement for this app limit.
+workers/replicas.
+
+The client is the socket peer unless `MCP_RATE_LIMIT_TRUSTED_PROXY_IP` is set.
+Behind a reverse proxy, set it to the proxy's fixed address on the network it
+shares with this service, and have the proxy replace `X-Real-IP` with the real
+client address. Only a request whose immediate peer is exactly that address, with
+exactly one well-formed `X-Real-IP` value, is bucketed by the header; otherwise
+the peer is used. Left empty behind a proxy, all visitors share the proxy's
+bucket. The value must be empty or a single private address (`10.0.0.0/8`,
+`172.16.0.0/12`, `192.168.0.0/16` or `fc00::/7`; not loopback, a hostname or a
+range), otherwise startup fails. IPv4-mapped addresses normalize to IPv4 and IPv6
+clients share a /64. Keep the service private behind the proxy. The approved
+Cloudflare edge limit remains useful as an outer backstop, not a replacement for
+this app limit.
 
 Existing body-size and request-time limits remain in force. All tools are
 read-only, so clients may retry a rejected request after its Retry-After delay.

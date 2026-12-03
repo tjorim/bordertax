@@ -300,13 +300,55 @@ describe("HTTP rate-limit policy", () => {
       expect(Number(blocked.headers.get("retry-after"))).toBeGreaterThan(0);
       expect(blocked.headers.get("cache-control")).toBe("no-store");
       expect((await fetch(`${base}/healthz`)).status).toBe(200);
+      // No proxy is configured, so the header cannot open a fresh bucket.
       expect((await fetch(`${base}/mcp`, { headers: { "X-Real-IP": "8.8.8.8" } })).status).toBe(
-        405,
+        429,
       );
     } finally {
       limited.closeAllConnections();
       await new Promise<void>((resolve) => limited.close(() => resolve()));
     }
+  });
+  it.each([
+    ["the configured proxy", "172.30.52.2", true],
+    ["another private peer", "172.30.52.3", false],
+  ])("handles X-Real-IP from %s (%s)", async (_, peer, trusted) => {
+    vi.stubEnv("MCP_RATE_LIMIT_TRUSTED_PROXY_IP", "172.30.52.2");
+    const limited = startHttpServer({ port: 0, host: "127.0.0.1", rateLimitPerMinute: 1 });
+    // Tests can only connect over loopback, which is never a valid proxy address.
+    limited.on("connection", (socket) =>
+      Object.defineProperty(socket, "remoteAddress", { value: peer }),
+    );
+    await once(limited, "listening");
+    const address = limited.address();
+    if (!address || typeof address === "string") throw new Error("Missing address");
+    const status = (forwarded?: string | string[]) =>
+      new Promise<number | undefined>((resolve, reject) => {
+        const headers = forwarded === undefined ? {} : { "X-Real-IP": forwarded };
+        request({ port: address.port, host: "127.0.0.1", path: "/mcp", headers }, (response) => {
+          response.resume();
+          resolve(response.statusCode);
+        })
+          .on("error", reject)
+          .end();
+      });
+    try {
+      // Exhaust the peer's own bucket, then try to leave it.
+      expect(await status()).toBe(405);
+      expect(await status(["8.8.8.8", "1.1.1.1"])).toBe(429);
+      expect(await status("invalid")).toBe(429);
+      expect(await status("8.8.8.8")).toBe(trusted ? 405 : 429);
+      expect(await status("8.8.8.8")).toBe(429);
+    } finally {
+      vi.unstubAllEnvs();
+      limited.closeAllConnections();
+      await new Promise<void>((resolve) => limited.close(() => resolve()));
+    }
+  });
+  it("rejects a proxy address that is not private at startup", () => {
+    expect(() => startHttpServer({ port: 0, trustedProxyIp: "8.8.8.8" })).toThrow(
+      "MCP_RATE_LIMIT_TRUSTED_PROXY_IP",
+    );
   });
   it("supports an explicit rollout switch", async () => {
     const unlimited = startHttpServer({
