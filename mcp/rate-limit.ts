@@ -1,15 +1,13 @@
 import { BlockList, isIP } from "node:net";
 
-const privatePeers = new BlockList();
-for (const [address, prefix] of [
+const privateAddresses = new BlockList();
+for (const [network, prefix] of [
   ["10.0.0.0", 8],
   ["172.16.0.0", 12],
   ["192.168.0.0", 16],
-  ["127.0.0.0", 8],
 ] as const)
-  privatePeers.addSubnet(address, prefix, "ipv4");
-privatePeers.addAddress("::1", "ipv6");
-privatePeers.addSubnet("fc00::", 7, "ipv6");
+  privateAddresses.addSubnet(network, prefix, "ipv4");
+privateAddresses.addSubnet("fc00::", 7, "ipv6");
 
 function address(value: string, aggregate = false): string | undefined {
   const family = isIP(value);
@@ -34,13 +32,29 @@ function address(value: string, aggregate = false): string | undefined {
     : canonical;
 }
 
-/** Caddy is the private immediate peer; public callers cannot choose a bucket. */
-export function clientKey(peer: string | undefined, forwarded: string | undefined): string {
+/** Validates the configured proxy address; empty means no proxy is trusted. */
+export function trustedProxy(value: string): string {
+  const configured = value.trim();
+  if (!configured) return "";
+  const actual = address(configured);
+  if (!actual || !privateAddresses.check(actual, isIP(actual) === 4 ? "ipv4" : "ipv6"))
+    throw new Error("MCP_RATE_LIMIT_TRUSTED_PROXY_IP must be empty or a private IP address");
+  return actual;
+}
+
+/**
+ * Buckets by the socket peer. Only the configured proxy may name another client,
+ * with exactly one well-formed X-Real-IP value. `proxy` comes from `trustedProxy`.
+ */
+export function clientKey(
+  peer: string | undefined,
+  forwarded: readonly string[] | undefined,
+  proxy: string,
+): string {
   const actual = address(peer ?? "");
   if (!actual) return "unknown";
-  const family = isIP(actual) === 4 ? "ipv4" : "ipv6";
-  if (privatePeers.check(actual, family)) {
-    const real = address(forwarded?.trim() ?? "", true);
+  if (actual === proxy && forwarded?.length === 1) {
+    const real = address(forwarded[0]!.trim(), true);
     if (real) return real;
   }
   return address(actual, true)!;
