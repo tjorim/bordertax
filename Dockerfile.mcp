@@ -7,7 +7,7 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm mcp:build
 
-FROM node:26.13.1-slim
+FROM node:26.14.0-slim
 WORKDIR /app
 COPY --from=build --chown=node:node /app/dist-mcp/http.mjs ./http.mjs
 ARG APP_COMMIT=unknown
