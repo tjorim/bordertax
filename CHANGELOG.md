@@ -68,6 +68,7 @@ allowed scopes are listed in `release.config.json`, and `check` validates `[Unre
 
 ### Internal
 
+- Cap the browser test job at 30 minutes and stop a pull request run after three failures, so an app that fails to load no longer occupies a runner for hours.
 - Write Paraglide messages as real files in both the dev server and the build, so a Vite build running beside the dev server no longer breaks it.
 - **MCP:** Trust `X-Real-IP` for the HTTP rate limit only from the address in `MCP_RATE_LIMIT_TRUSTED_PROXY_IP`, with exactly one well-formed value, instead of from any private peer (#502). With the setting empty every request is bucketed by its socket peer, so a deployment behind a proxy must set it; a value that is not a private IP address stops startup.
 - Pin `@vitest/coverage-v8` exactly and let `typescript` use a caret range, like the other apps; the lockfile still fixes the versions.
