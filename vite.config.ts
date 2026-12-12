@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import { themeInitPlugin } from "./scripts/theme-init.ts";
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   resolve: {
     alias: {
       "@": resolve(__dirname, "src"),
@@ -17,6 +17,11 @@ export default defineConfig({
     paraglideVitePlugin({
       project: "./project.inlang",
       outdir: "./src/paraglide",
+      // Dev and build share outdir, so both write real files: Paraglide's virtual modules
+      // only resolve in the process that wrote them. Dev groups messages because one module
+      // per message makes page loads several times slower.
+      outputStructure: "message-modules",
+      messageModuleSize: command === "serve" ? 100 : 1,
       strategy: ["localStorage", "preferredLanguage", "baseLocale"],
       routeStrategies: [
         {
@@ -109,4 +114,4 @@ export default defineConfig({
     port: 5173,
     open: true,
   },
-});
+}));
