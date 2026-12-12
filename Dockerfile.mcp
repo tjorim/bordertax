@@ -1,4 +1,4 @@
-FROM node:26.13.1 AS build
+FROM node:26.14.0 AS build
 WORKDIR /app
 # Node 25+ images no longer ship corepack; keep in sync with `packageManager`.
 RUN npm install -g pnpm@12.26.0
