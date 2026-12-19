@@ -1,4 +1,4 @@
-FROM node:26.14.0 AS build
+FROM node:26.15.0 AS build
 WORKDIR /app
 # Node 25+ images no longer ship corepack; keep in sync with `packageManager`.
 RUN npm install -g pnpm@12.28.0
@@ -7,7 +7,7 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm mcp:build
 
-FROM node:26.14.0-slim
+FROM node:26.15.0-slim
 WORKDIR /app
 COPY --from=build --chown=node:node /app/dist-mcp/http.mjs ./http.mjs
 ARG APP_COMMIT=unknown
