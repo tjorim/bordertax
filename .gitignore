@@ -44,3 +44,6 @@ ui-maintenance.json.*.tmp
 ui-upstream.json.*.tmp
 
 dist-mcp
+
+# Translation compiler cache (generated)
+project.inlang/cache/

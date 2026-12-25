@@ -5,7 +5,7 @@ import { defineConfig } from "vitest/config";
 
 // Vitest gets a copy of its own: it empties the directory it compiles to, which broke a type check, build or browser test
 // that used `src/paraglide` at the same time or after it.
-const paraglideTestDir = resolve(__dirname, ".vitest/paraglide");
+const paraglideTestDir = resolve(import.meta.dirname, ".vitest/paraglide");
 
 export default defineConfig({
   plugins: [
@@ -21,7 +21,7 @@ export default defineConfig({
     alias: [
       // Most of `src` imports the translations with a relative path; both forms must reach the same copy.
       { find: /^(?:@|\.{1,2}(?:\/\.\.)*)\/paraglide(\/|$)/, replacement: `${paraglideTestDir}$1` },
-      { find: "@", replacement: resolve(__dirname, "src") },
+      { find: "@", replacement: resolve(import.meta.dirname, "src") },
     ],
   },
   test: {

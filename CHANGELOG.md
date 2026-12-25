@@ -68,6 +68,7 @@ allowed scopes are listed in `release.config.json`, and `check` validates `[Unre
 
 ### Internal
 
+- Git and the format check ignore the cache folder of the translation compiler, and the Vite and Vitest configs no longer use `__dirname`, which Vite is dropping.
 - Unit tests compile the translations to a directory of their own, so running them no longer breaks a type check, build or browser test in the same checkout.
 - Browser tests check every pair of language, theme and screen size instead of every combination, and tests that could not fail or repeated another test are gone.
 - Browser tests get a port of their own per checkout and always start their own server, so a local run no longer tests the app of another worktree. It also builds first instead of testing an old `dist/`.
