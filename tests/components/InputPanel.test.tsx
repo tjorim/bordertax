@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { useForm } from "@tanstack/react-form";
 
 import InputPanel from "@/components/InputPanel";
-import { taxFormOptions, type TaxFormApi } from "@/lib/taxForm";
+import { taxFormOptions, type TaxFormApi } from "@/App";
 import { fieldError } from "@/components/fields/NumberField";
 import type { TaxInputs } from "@/tax/types";
 import { setLocale } from "@/paraglide/runtime";

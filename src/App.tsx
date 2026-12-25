@@ -1,6 +1,6 @@
 import { ArrowUpIcon, TriangleAlertIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useForm, useSelector } from "@tanstack/react-form";
+import { formOptions, useForm, useSelector, type ReactForm } from "@tanstack/react-form";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ErrorBoundary, type FallbackProps } from "react-error-boundary";
 
@@ -10,7 +10,6 @@ import ResultsTabs, { type ResultsTabsProps } from "./components/results/Results
 import { calculate } from "./tax";
 import { DEFAULT_INPUTS } from "./tax/defaults";
 import { STORAGE_KEY, readSavedInputs } from "./lib/inputStorage";
-import { taxFormOptions } from "./lib/taxForm";
 import { useDocumentTitle } from "./lib/useDocumentTitle";
 import type { TaxInputs, TaxResult } from "./tax/types";
 import { TaxInputSchema, PersistedInputsSchema, type PersistedInputs } from "./tax/schema";
@@ -18,6 +17,9 @@ import * as m from "./paraglide/messages.js";
 import { getLocale } from "./paraglide/runtime.js";
 import { AppNavbar } from "./components/AppNavbar";
 import { PageFooter } from "./components/PageFooter";
+
+export const taxFormOptions = formOptions({ defaultValues: DEFAULT_INPUTS });
+export type TaxFormApi = ReactForm<typeof taxFormOptions>;
 
 function toPersistedInputs(inputs: TaxInputs): PersistedInputs {
   return PersistedInputsSchema.parse(inputs);
