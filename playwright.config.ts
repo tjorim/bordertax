@@ -1,9 +1,19 @@
+import { createHash } from "node:crypto";
+
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 4173;
+// Every checkout has its own port (20000-29999, the same on each run), so a run never tests another worktree's app and
+// worktrees can run browser tests side by side. PLAYWRIGHT_PORT overrides it.
+const checkout = createHash("sha256")
+  .update(import.meta.dirname)
+  .digest()
+  .readUInt32BE(0);
+const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 20_000 + (checkout % 10_000));
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined;
 
-// Serves the production build; run `pnpm build` first (CI does).
+// CI has just built the app; elsewhere build first, so a run never tests an old `dist/`.
+const preview = `pnpm preview --port ${PORT} --strictPort --no-open`;
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -19,8 +29,8 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `pnpm preview --port ${PORT} --strictPort --no-open`,
+    command: process.env.CI ? preview : `pnpm build && ${preview}`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    timeout: 120_000,
   },
 });
