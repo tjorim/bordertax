@@ -85,9 +85,10 @@ changes. Stop the dev server and run generation/build checks sequentially;
 Paraglide writes generated modules and declarations during these commands.
 
 Browser smoke tests (Playwright, plus an axe WCAG scan of every route in both
-locales, themes and at desktop/mobile widths) live in `e2e/`. Run `pnpm build`
-first, then `pnpm test:e2e`; it serves the build with `vite preview`. Install
-the browser once with `pnpm exec playwright install chromium`.
+locales, themes and at desktop/mobile widths) live in `e2e/`. `pnpm test:e2e`
+builds the app and serves it with `vite preview` on a port of its own per
+checkout (`PLAYWRIGHT_PORT` overrides it). Install the browser once with
+`pnpm exec playwright install chromium`.
 
 ### Client-side only
 
