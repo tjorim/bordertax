@@ -31,7 +31,7 @@ import {
   UserIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "@tanstack/react-form";
 import { cn } from "@/lib/utils";
 import { z } from "zod";
@@ -74,37 +74,21 @@ const statementInputId = (index: number) =>
 
 export default function InputPanel({ form }: Props) {
   const [showFormulas, setShowFormulas] = useState(false);
-  const values = useSelector(form.atom, (s) => s.values);
+  const residentCountry = useSelector(form.atom, (s) => s.values.residentCountry);
+  const hasSickDaysOutsideNL = useSelector(form.atom, (s) => (s.values.sickDaysOutsideNL ?? 0) > 0);
+  const serviceVouchersAbolished = useSelector(form.atom, (s) => s.values.year >= 2025);
   const [sickSplitOpen, setSickSplitOpen] = useState(false);
   // A split entered elsewhere (an imported file) stays visible.
-  const showSickSplit = sickSplitOpen || (values.sickDaysOutsideNL ?? 0) > 0;
+  const showSickSplit = sickSplitOpen || hasSickDaysOutsideNL;
   // Adding or removing a statement moves focus to the field or button that takes its place,
   // once the re-render has put it in the DOM.
-  const focusTarget = useRef<string | null>(null);
-  const setFocusTarget = (id: string) => {
-    focusTarget.current = id;
-  };
+  const [focusRequest, setFocusRequest] = useState<{ id: string; seq: number } | null>(null);
+  const setFocusTarget = (id: string) =>
+    setFocusRequest((prev) => ({ id, seq: (prev?.seq ?? 0) + 1 }));
   useEffect(() => {
-    if (focusTarget.current === null) return;
-    document.getElementById(focusTarget.current)?.focus();
-    focusTarget.current = null;
-  });
-
-  const totalWorkdays = getTotalWorkdays(values);
-  const maxWorkdaysInYear = getMaxDaysInYear(values.year);
-  const { beFraction } = getNLFractions(values);
-  const daysWorkedNL = values.daysWorkedNL ?? 0;
-  const daysWorkedBE = values.daysWorkedBE ?? 0;
-  const daysWorkedOther = values.daysWorkedOther ?? 0;
-
-  const nlBarW =
-    maxWorkdaysInYear > 0 ? Math.min(100, (daysWorkedNL / maxWorkdaysInYear) * 100) : 0;
-  const beBarW =
-    maxWorkdaysInYear > 0 ? Math.min(100 - nlBarW, (daysWorkedBE / maxWorkdaysInYear) * 100) : 0;
-  const otherBarW =
-    maxWorkdaysInYear > 0
-      ? Math.min(100 - nlBarW - beBarW, (daysWorkedOther / maxWorkdaysInYear) * 100)
-      : 0;
+    if (focusRequest === null) return;
+    document.getElementById(focusRequest.id)?.focus();
+  }, [focusRequest]);
 
   return (
     <Accordion
@@ -149,7 +133,7 @@ export default function InputPanel({ form }: Props) {
               validators={[{ run: z.number().int().min(0).max(10), triggers: ["change"] }]}
             >
               {(field) => {
-                const err = fieldError(field.errors as unknown[]);
+                const err = fieldError(field.errors);
                 return (
                   <div className="col-span-12 table:col-span-6">
                     <NumberField
@@ -180,14 +164,14 @@ export default function InputPanel({ form }: Props) {
               )}
             </form.Field>
 
-            {values.residentCountry === "BE" && (
+            {residentCountry === "BE" && (
               <>
                 <form.Field
                   name="communalTaxRate"
                   validators={[{ run: z.number().min(0).max(15), triggers: ["change"] }]}
                 >
                   {(field) => {
-                    const err = fieldError(field.errors as unknown[]);
+                    const err = fieldError(field.errors);
                     return (
                       <div className="col-span-12 table:col-span-6">
                         <NumberField
@@ -217,7 +201,7 @@ export default function InputPanel({ form }: Props) {
               </>
             )}
 
-            {isThirtyPercentRulingSupportedResident(values.residentCountry) && (
+            {isThirtyPercentRulingSupportedResident(residentCountry) && (
               <form.Field name="thirtyPercentRuling">
                 {(field) => (
                   <div className="col-span-12">
@@ -256,7 +240,7 @@ export default function InputPanel({ form }: Props) {
               </FieldDescription>
               <FieldDescription className="mt-1">{m.file_privacy_note()}</FieldDescription>
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <ExportInputsButton inputs={values as TaxInputs} />
+                <ExportInputsButton getInputs={() => form.state.values} />
                 <ImportInputsButton
                   label={m.file_import()}
                   successMessage={(year) => m.file_imported(yearParams(year))}
@@ -265,7 +249,7 @@ export default function InputPanel({ form }: Props) {
               </div>
             </div>
 
-            <form.Field name="annualStatements">
+            <form.ArrayField name="annualStatements">
               {(listField) => {
                 const several = listField.value.length > 1;
                 return (
@@ -288,7 +272,7 @@ export default function InputPanel({ form }: Props) {
                                 onBlur={field.handleBlur}
                                 hint={index === 0 ? m.input_taxable_wage_hint() : undefined}
                                 hintId={index === 0 ? "taxable-wage-hint" : undefined}
-                                error={fieldError(field.errors as unknown[])}
+                                error={fieldError(field.errors)}
                               />
                             )}
                           </form.Field>
@@ -308,7 +292,7 @@ export default function InputPanel({ form }: Props) {
                                 onBlur={field.handleBlur}
                                 hint={index === 0 ? m.input_wage_tax_withheld_hint() : undefined}
                                 hintId={index === 0 ? "wage-tax-withheld-hint" : undefined}
-                                error={fieldError(field.errors as unknown[])}
+                                error={fieldError(field.errors)}
                               />
                             )}
                           </form.Field>
@@ -338,11 +322,17 @@ export default function InputPanel({ form }: Props) {
                       );
                     })}
                     {several && (
-                      <FieldDescription role="status" className="text-text">
-                        {m.input_statements_total({
-                          amount: fmt(sumAnnualStatements(values.annualStatements).taxableWage),
-                        })}
-                      </FieldDescription>
+                      <form.Subscribe
+                        selector={(s) => sumAnnualStatements(s.values.annualStatements).taxableWage}
+                      >
+                        {(totalWage) => (
+                          <FieldDescription role="status" className="text-text">
+                            {m.input_statements_total({
+                              amount: fmt(totalWage),
+                            })}
+                          </FieldDescription>
+                        )}
+                      </form.Subscribe>
                     )}
                     {listField.value.length < MAX_ANNUAL_STATEMENTS && (
                       <div className="flex flex-col gap-1">
@@ -369,7 +359,7 @@ export default function InputPanel({ form }: Props) {
                   </>
                 );
               }}
-            </form.Field>
+            </form.ArrayField>
           </FieldGroup>
         </AccordionContent>
       </AccordionItem>
@@ -400,7 +390,7 @@ export default function InputPanel({ form }: Props) {
                     onBlur={field.handleBlur}
                     hint={m.input_workdays_nl_hint()}
                     hintId="workdays-nl-hint"
-                    error={fieldError(field.errors as unknown[])}
+                    error={fieldError(field.errors)}
                   />
                 </div>
               )}
@@ -421,7 +411,7 @@ export default function InputPanel({ form }: Props) {
                     onBlur={field.handleBlur}
                     hint={m.input_workdays_be_hint()}
                     hintId="workdays-be-hint"
-                    error={fieldError(field.errors as unknown[])}
+                    error={fieldError(field.errors)}
                   />
                 </div>
               )}
@@ -442,7 +432,7 @@ export default function InputPanel({ form }: Props) {
                     onBlur={field.handleBlur}
                     hint={m.input_workdays_other_hint()}
                     hintId="days-other-hint"
-                    error={fieldError(field.errors as unknown[])}
+                    error={fieldError(field.errors)}
                   />
                 </div>
               )}
@@ -463,7 +453,7 @@ export default function InputPanel({ form }: Props) {
                     onBlur={field.handleBlur}
                     hint={m.input_sick_days_hint()}
                     hintId="sick-days-hint"
-                    error={fieldError(field.errors as unknown[])}
+                    error={fieldError(field.errors)}
                   />
                 </div>
               )}
@@ -474,11 +464,9 @@ export default function InputPanel({ form }: Props) {
               open={showSickSplit}
               onOpenChange={(open) => {
                 // Closing the split goes back to one figure: every sick day counts as an NL day.
-                if (!open && (values.sickDaysOutsideNL ?? 0) > 0) {
-                  form.setFieldValue(
-                    "sickDaysNL",
-                    (values.sickDaysNL ?? 0) + (values.sickDaysOutsideNL ?? 0),
-                  );
+                const { sickDaysNL = 0, sickDaysOutsideNL = 0 } = form.state.values;
+                if (!open && sickDaysOutsideNL > 0) {
+                  form.setFieldValue("sickDaysNL", sickDaysNL + sickDaysOutsideNL);
                   form.setFieldValue("sickDaysOutsideNL", 0);
                 }
                 setSickSplitOpen(open);
@@ -508,73 +496,115 @@ export default function InputPanel({ form }: Props) {
                       onBlur={field.handleBlur}
                       hint={m.input_sick_days_outside_nl_hint()}
                       hintId="sick-days-outside-nl-hint"
-                      error={fieldError(field.errors as unknown[])}
+                      error={fieldError(field.errors)}
                     />
                   )}
                 </form.Field>
               </CollapsibleContent>
             </Collapsible>
 
-            <div className="col-span-12">
-              <div
-                className={cn(
-                  "bt-workday-bar",
-                  totalWorkdays > maxWorkdaysInYear && "bt-workday-bar--over",
-                )}
-                role="img"
-                aria-label={`${m.input_workdays_total()} ${totalWorkdays}`}
-              >
-                {nlBarW > 0 && (
-                  <DistributionSegment
-                    className="bt-workday-bar__seg bt-workday-bar__seg--nl"
-                    percent={nlBarW}
-                  >
-                    {nlBarW > 14 && <span className="bt-workday-bar__label">{daysWorkedNL}</span>}
-                  </DistributionSegment>
-                )}
-                {beBarW > 0 && (
-                  <DistributionSegment
-                    className="bt-workday-bar__seg bt-workday-bar__seg--be"
-                    percent={beBarW}
-                  >
-                    {beBarW > 10 && <span className="bt-workday-bar__label">{daysWorkedBE}</span>}
-                  </DistributionSegment>
-                )}
-                {otherBarW > 0 && (
-                  <DistributionSegment
-                    className="bt-workday-bar__seg bt-workday-bar__seg--other"
-                    percent={otherBarW}
-                  />
-                )}
-              </div>
-              <FieldDescription
-                role="status"
-                className={cn(
-                  "mt-1",
-                  totalWorkdays === 0 || totalWorkdays > maxWorkdaysInYear
-                    ? "text-warning"
-                    : "text-text-muted",
-                )}
-              >
-                {m.input_workdays_total()} {totalWorkdays}
-                {totalWorkdays === 0 && ` — ${m.input_workdays_total_zero_warning()}`}
-                {totalWorkdays > maxWorkdaysInYear && ` — ${m.input_workdays_total_high_warning()}`}
-              </FieldDescription>
-              <FieldDescription className="mt-1">{m.input_workdays_typical()}</FieldDescription>
-              {values.residentCountry === "BE" && totalWorkdays > 0 && beFraction >= 0.5 && (
-                <Alert variant="warning" className="mt-2 py-2 text-sm mb-0">
-                  {m.input_social_security_above_50()}
-                </Alert>
-              )}
-              {values.residentCountry === "BE" &&
-                totalWorkdays > 0 &&
-                beFraction >= 0.25 &&
-                beFraction < 0.5 && (
-                  <Alert variant="info" className="mt-2 py-2 text-sm mb-0">
-                    {m.input_social_security_kaderakkoord()}
-                  </Alert>
-                )}
-            </div>
+            <form.Subscribe
+              selector={(s) => ({
+                year: s.values.year,
+                daysWorkedNL: s.values.daysWorkedNL,
+                daysWorkedBE: s.values.daysWorkedBE,
+                daysWorkedOther: s.values.daysWorkedOther,
+                sickDaysNL: s.values.sickDaysNL,
+                sickDaysOutsideNL: s.values.sickDaysOutsideNL,
+              })}
+            >
+              {(workdays) => {
+                const totalWorkdays = getTotalWorkdays(workdays);
+                const maxWorkdaysInYear = getMaxDaysInYear(workdays.year);
+                const { beFraction } = getNLFractions(workdays);
+                const daysWorkedNL = workdays.daysWorkedNL ?? 0;
+                const daysWorkedBE = workdays.daysWorkedBE ?? 0;
+                const daysWorkedOther = workdays.daysWorkedOther ?? 0;
+
+                const nlBarW =
+                  maxWorkdaysInYear > 0
+                    ? Math.min(100, (daysWorkedNL / maxWorkdaysInYear) * 100)
+                    : 0;
+                const beBarW =
+                  maxWorkdaysInYear > 0
+                    ? Math.min(100 - nlBarW, (daysWorkedBE / maxWorkdaysInYear) * 100)
+                    : 0;
+                const otherBarW =
+                  maxWorkdaysInYear > 0
+                    ? Math.min(100 - nlBarW - beBarW, (daysWorkedOther / maxWorkdaysInYear) * 100)
+                    : 0;
+
+                return (
+                  <div className="col-span-12">
+                    <div
+                      className={cn(
+                        "bt-workday-bar",
+                        totalWorkdays > maxWorkdaysInYear && "bt-workday-bar--over",
+                      )}
+                      role="img"
+                      aria-label={`${m.input_workdays_total()} ${totalWorkdays}`}
+                    >
+                      {nlBarW > 0 && (
+                        <DistributionSegment
+                          className="bt-workday-bar__seg bt-workday-bar__seg--nl"
+                          percent={nlBarW}
+                        >
+                          {nlBarW > 14 && (
+                            <span className="bt-workday-bar__label">{daysWorkedNL}</span>
+                          )}
+                        </DistributionSegment>
+                      )}
+                      {beBarW > 0 && (
+                        <DistributionSegment
+                          className="bt-workday-bar__seg bt-workday-bar__seg--be"
+                          percent={beBarW}
+                        >
+                          {beBarW > 10 && (
+                            <span className="bt-workday-bar__label">{daysWorkedBE}</span>
+                          )}
+                        </DistributionSegment>
+                      )}
+                      {otherBarW > 0 && (
+                        <DistributionSegment
+                          className="bt-workday-bar__seg bt-workday-bar__seg--other"
+                          percent={otherBarW}
+                        />
+                      )}
+                    </div>
+                    <FieldDescription
+                      role="status"
+                      className={cn(
+                        "mt-1",
+                        totalWorkdays === 0 || totalWorkdays > maxWorkdaysInYear
+                          ? "text-warning"
+                          : "text-text-muted",
+                      )}
+                    >
+                      {m.input_workdays_total()} {totalWorkdays}
+                      {totalWorkdays === 0 && ` — ${m.input_workdays_total_zero_warning()}`}
+                      {totalWorkdays > maxWorkdaysInYear &&
+                        ` — ${m.input_workdays_total_high_warning()}`}
+                    </FieldDescription>
+                    <FieldDescription className="mt-1">
+                      {m.input_workdays_typical()}
+                    </FieldDescription>
+                    {residentCountry === "BE" && totalWorkdays > 0 && beFraction >= 0.5 && (
+                      <Alert variant="warning" className="mt-2 py-2 text-sm mb-0">
+                        {m.input_social_security_above_50()}
+                      </Alert>
+                    )}
+                    {residentCountry === "BE" &&
+                      totalWorkdays > 0 &&
+                      beFraction >= 0.25 &&
+                      beFraction < 0.5 && (
+                        <Alert variant="info" className="mt-2 py-2 text-sm mb-0">
+                          {m.input_social_security_kaderakkoord()}
+                        </Alert>
+                      )}
+                  </div>
+                );
+              }}
+            </form.Subscribe>
 
             <div className="col-span-12">
               <Button
@@ -607,7 +637,7 @@ export default function InputPanel({ form }: Props) {
         </AccordionContent>
       </AccordionItem>
       {/* ── Section 4: Other documents (Belgian return) ──────── */}
-      {values.residentCountry === "BE" && (
+      {residentCountry === "BE" && (
         <AccordionItem value="documents">
           <AccordionTrigger>
             <FilesIcon
@@ -653,8 +683,9 @@ export default function InputPanel({ form }: Props) {
                     document: m.input_document_service_vouchers(),
                     label: m.input_service_vouchers(),
                     codeDescription: m.code_desc_3364(),
-                    hint:
-                      values.year >= 2025 ? m.input_service_vouchers_hint_abolished() : undefined,
+                    hint: serviceVouchersAbolished
+                      ? m.input_service_vouchers_hint_abolished()
+                      : undefined,
                   },
                   {
                     key: "reclaimableWithholdingTax",
@@ -702,7 +733,7 @@ export default function InputPanel({ form }: Props) {
                             value={field.value}
                             onChange={allowEmptyNumber(field.handleChange)}
                             onBlur={field.handleBlur}
-                            error={fieldError(field.errors as unknown[])}
+                            error={fieldError(field.errors)}
                             hint={fieldDef.hint}
                             hintId={fieldDef.hint ? `${fieldDef.key}-hint` : undefined}
                           />
@@ -732,45 +763,53 @@ export default function InputPanel({ form }: Props) {
             </div>
             <form.Field name="assessmentIncomeTaxDue">
               {(field) => (
-                <div className="col-span-12 table:col-span-6">
-                  <CurrencyField
-                    id="assessment-income-tax"
-                    label={m.input_assessment_income_tax()}
-                    min={0}
-                    value={field.value}
-                    onChange={field.handleChange}
-                    onBlur={field.handleBlur}
-                    hint={m.input_assessment_income_tax_hint()}
-                    hintId="assessment-income-tax-hint"
-                    error={
-                      values.assessmentPremiumsDue !== undefined && field.value === undefined
-                        ? m.input_assessment_both_required()
-                        : undefined
-                    }
-                  />
-                </div>
+                <form.Subscribe selector={(s) => s.values.assessmentPremiumsDue !== undefined}>
+                  {(hasPremiums) => (
+                    <div className="col-span-12 table:col-span-6">
+                      <CurrencyField
+                        id="assessment-income-tax"
+                        label={m.input_assessment_income_tax()}
+                        min={0}
+                        value={field.value}
+                        onChange={field.handleChange}
+                        onBlur={field.handleBlur}
+                        hint={m.input_assessment_income_tax_hint()}
+                        hintId="assessment-income-tax-hint"
+                        error={
+                          hasPremiums && field.value === undefined
+                            ? m.input_assessment_both_required()
+                            : undefined
+                        }
+                      />
+                    </div>
+                  )}
+                </form.Subscribe>
               )}
             </form.Field>
 
             <form.Field name="assessmentPremiumsDue">
               {(field) => (
-                <div className="col-span-12 table:col-span-6">
-                  <CurrencyField
-                    id="assessment-premiums"
-                    label={m.input_assessment_premiums()}
-                    min={0}
-                    value={field.value}
-                    onChange={field.handleChange}
-                    onBlur={field.handleBlur}
-                    hint={m.input_assessment_premiums_hint()}
-                    hintId="assessment-premiums-hint"
-                    error={
-                      values.assessmentIncomeTaxDue !== undefined && field.value === undefined
-                        ? m.input_assessment_both_required()
-                        : undefined
-                    }
-                  />
-                </div>
+                <form.Subscribe selector={(s) => s.values.assessmentIncomeTaxDue !== undefined}>
+                  {(hasIncomeTax) => (
+                    <div className="col-span-12 table:col-span-6">
+                      <CurrencyField
+                        id="assessment-premiums"
+                        label={m.input_assessment_premiums()}
+                        min={0}
+                        value={field.value}
+                        onChange={field.handleChange}
+                        onBlur={field.handleBlur}
+                        hint={m.input_assessment_premiums_hint()}
+                        hintId="assessment-premiums-hint"
+                        error={
+                          hasIncomeTax && field.value === undefined
+                            ? m.input_assessment_both_required()
+                            : undefined
+                        }
+                      />
+                    </div>
+                  )}
+                </form.Subscribe>
               )}
             </form.Field>
           </FieldGroup>
@@ -795,7 +834,7 @@ export default function InputPanel({ form }: Props) {
                 />
               )}
             </form.Field>
-            {values.mortgageEnabled && (
+            <form.Subscribe selector={(s) => Boolean(s.values.mortgageEnabled)} when={Boolean}>
               <>
                 <form.Field name="mortgageInterest">
                   {(field) => (
@@ -855,7 +894,7 @@ export default function InputPanel({ form }: Props) {
                   )}
                 </form.Field>
               </>
-            )}
+            </form.Subscribe>
           </FieldGroup>
         </AccordionContent>
       </AccordionItem>

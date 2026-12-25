@@ -3,7 +3,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import type { ReactNode } from "react";
 import { FieldHint } from "./FieldHint";
 
-export function fieldError(errors: unknown[] | undefined): string | undefined {
+export function fieldError(errors: readonly unknown[] | undefined): string | undefined {
   if (!errors?.length) return undefined;
   const msgs = errors.flatMap((e) => {
     if (Array.isArray(e)) return e.map((i) => String((i as { message?: unknown })?.message ?? i));
