@@ -68,6 +68,7 @@ allowed scopes are listed in `release.config.json`, and `check` validates `[Unre
 
 ### Internal
 
+- Browser tests get a port of their own per checkout and always start their own server, so a local run no longer tests the app of another worktree. It also builds first instead of testing an old `dist/`.
 - Cap the browser test job at 30 minutes and stop a pull request run after three failures, so an app that fails to load no longer occupies a runner for hours.
 - Write Paraglide messages as real files in both the dev server and the build, so a Vite build running beside the dev server no longer breaks it.
 - **MCP:** Trust `X-Real-IP` for the HTTP rate limit only from the address in `MCP_RATE_LIMIT_TRUSTED_PROXY_IP`, with exactly one well-formed value, instead of from any private peer (#502). With the setting empty every request is bucketed by its socket peer, so a deployment behind a proxy must set it; a value that is not a private IP address stops startup.
