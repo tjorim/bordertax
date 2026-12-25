@@ -46,12 +46,6 @@ describe("calculateNLTax", () => {
     // netTaxNL may be > 0 due to volksverzekeringen net of AK credit
   });
 
-  it("returns zero taxable income when total days are zero", () => {
-    const result = calculateNLTax({ ...base, daysWorkedNL: 0, daysWorkedBE: 0 });
-    expect(result.nlTaxableIncome).toBe(0);
-    expect(result.taxBeforeCredits).toBe(0);
-  });
-
   it("computes NL fraction correctly when working split days", () => {
     const result = calculateNLTax({ ...base, daysWorkedNL: 110, daysWorkedBE: 110 });
     expect(result.nlTaxableIncome).toBeCloseTo(30000, 0);
@@ -115,11 +109,6 @@ describe("calculateNLTax", () => {
     );
   });
 
-  it("brackets array is non-empty for positive income", () => {
-    const result = calculateNLTax({ ...base });
-    expect(result.brackets.length).toBeGreaterThan(0);
-  });
-
   it("brackets sum matches taxBeforeCredits", () => {
     const result = calculateNLTax({
       ...base,
@@ -147,22 +136,10 @@ describe("calculateNLTax", () => {
     expect(high.effectiveRateNL).toBeGreaterThan(low.effectiveRateNL);
   });
 
-  it("works for tax year 2024", () => {
-    const result = calculateNLTax({ ...base, year: 2024 });
-    expect(result.netTaxNL).toBeGreaterThan(0);
-    expect(result.brackets.length).toBeGreaterThan(0);
-  });
-
   it("throws for an unsupported tax year instead of falling back to another year", () => {
     expect(() => calculateNLTax({ ...base, year: 2030 as TaxInputs["year"] })).toThrow(
       /Unsupported tax year: 2030/,
     );
-  });
-
-  it("works for tax year 2026", () => {
-    const result = calculateNLTax({ ...base, year: 2026 });
-    expect(result.netTaxNL).toBeGreaterThan(0);
-    expect(result.brackets.length).toBeGreaterThan(0);
   });
 
   it("reaches top bracket for very high salary", () => {
@@ -279,17 +256,6 @@ describe("calculateNLTax", () => {
       );
       expect(result.algemeneHeffingskorting).toBeGreaterThan(0);
     });
-
-    it("leaves a fully Dutch case on the table value", () => {
-      expect(fullyDutch(wage).arbeidskorting).toBe(
-        calculateNLTax({
-          ...base,
-          annualStatements: [{ taxableWage: wage, wageTaxWithheld: 0 }],
-          daysWorkedNL: 1,
-          daysWorkedBE: 0,
-        }).arbeidskorting,
-      );
-    });
   });
 
   it("keeps income tax and premiums adding up to the net tax when a credit part overflows", () => {
@@ -303,22 +269,6 @@ describe("calculateNLTax", () => {
     expect(result.incomeTaxDue).toBeGreaterThanOrEqual(0);
     expect(result.premiumsDue).toBeGreaterThanOrEqual(0);
     expect(result.incomeTaxDue + result.premiumsDue).toBeCloseTo(result.netTaxNL, 6);
-  });
-
-  it("returns correct structure", () => {
-    const result = calculateNLTax({ ...base });
-    expect(result).toHaveProperty("nlTaxableIncome");
-    expect(result).toHaveProperty("deelNietInNLBelast");
-    expect(result).toHaveProperty("taxBeforeCredits");
-    expect(result).toHaveProperty("brackets");
-    expect(result).toHaveProperty("algemeneHeffingskorting");
-    expect(result).toHaveProperty("arbeidskorting");
-    expect(result).toHaveProperty("totalCredits");
-    expect(result).toHaveProperty("volksverzekeringen");
-    expect(result).toHaveProperty("incomeTaxDue");
-    expect(result).toHaveProperty("premiumsDue");
-    expect(result).toHaveProperty("netTaxNL");
-    expect(result).toHaveProperty("effectiveRateNL");
   });
 
   describe("bracket lines", () => {

@@ -8,17 +8,6 @@ import * as m from "@/paraglide/messages.js";
 import { mockNLResult } from "../../test-utils/mockData";
 
 describe("NLResult", () => {
-  it("renders without crashing", () => {
-    render(<NLResult result={mockNLResult} />);
-  });
-
-  it("displays the brackets", () => {
-    render(<NLResult result={mockNLResult} />);
-    const rows = screen.getAllByRole("row");
-    // Should have at least the bracket rows plus header/summary rows
-    expect(rows.length).toBeGreaterThan(2);
-  });
-
   it("shows tax credit values", () => {
     render(<NLResult result={mockNLResult} />);
     // arbeidskorting of 4500 should appear

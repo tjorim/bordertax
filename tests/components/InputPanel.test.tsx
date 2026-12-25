@@ -56,10 +56,6 @@ describe("InputPanel", () => {
     expect(screen.queryByRole("spinbutton", { name: /annual interest/i })).toBeNull();
   });
 
-  it("renders without crashing", () => {
-    renderInputPanel();
-  });
-
   it("shows communal tax field for BE residents", () => {
     renderInputPanel({ residentCountry: "BE" });
     // Year is the only combobox shown (resident country, civil status and Belgian region

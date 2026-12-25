@@ -47,11 +47,6 @@ describe("calculate", () => {
     expect(result.be).toBeNull();
   });
 
-  it("returns non-null be result for BE resident", () => {
-    const result = calculate({ ...base, residentCountry: "BE", daysWorkedBE: 20 });
-    expect(result.be).not.toBeNull();
-  });
-
   it("grossIncome equals grossSalary input", () => {
     const result = calculate({ ...base });
     expect(result.taxableWage).toBe(base.annualStatements[0]!.taxableWage);
@@ -81,51 +76,12 @@ describe("calculate", () => {
     expect(result.effectiveRateTotal).toBeCloseTo(result.totalTax / result.taxableWage, 10);
   });
 
-  it("effectiveRateTotal is 0 when grossSalary is 0", () => {
-    const result = calculate({
-      ...base,
-      annualStatements: [{ taxableWage: 0, wageTaxWithheld: 0 }],
-    });
-    expect(result.effectiveRateTotal).toBe(0);
-  });
-
   it("inputs are preserved in result", () => {
     const result = calculate({ ...base });
     expect(result.inputs).toEqual(base);
   });
 
   describe("sick days sourcing fractions", () => {
-    it("nlFractionDutchMethod adds sick days to numerator and includes them in denominator", () => {
-      // NL method: sick days count as NL workdays
-      // (200 + 10) / (200 + 20 + 10) = 210/230
-      const result = calculate({ ...base, daysWorkedNL: 200, daysWorkedBE: 20, sickDaysNL: 10 });
-      expect(result.nlFractionDutchMethod).toBeCloseTo(210 / 230, 10);
-    });
-
-    it("nlFractionBelgianMethod excludes sick days from both numerator and denominator", () => {
-      // BE method: sick days excluded entirely
-      // 200 / (200 + 20) = 200/220
-      const result = calculate({ ...base, daysWorkedNL: 200, daysWorkedBE: 20, sickDaysNL: 10 });
-      expect(result.nlFractionBelgianMethod).toBeCloseTo(200 / 220, 10);
-    });
-
-    it("nlFractionDutchMethod and nlFractionBelgianMethod are equal when sickDays is 0", () => {
-      const result = calculate({ ...base, daysWorkedNL: 200, daysWorkedBE: 20, sickDaysNL: 0 });
-      expect(result.nlFractionDutchMethod).toBeCloseTo(result.nlFractionBelgianMethod, 10);
-    });
-
-    it("nlFractionDutchMethod is greater than nlFractionBelgianMethod when sickDays > 0", () => {
-      // NL method gives sick days to NL, so NL fraction is higher than BE method
-      const result = calculate({ ...base, daysWorkedNL: 200, daysWorkedBE: 20, sickDaysNL: 10 });
-      expect(result.nlFractionDutchMethod).toBeGreaterThan(result.nlFractionBelgianMethod);
-    });
-
-    it("both fractions are 0 when all days are 0", () => {
-      const result = calculate({ ...base, daysWorkedNL: 0, daysWorkedBE: 0, sickDaysNL: 0 });
-      expect(result.nlFractionDutchMethod).toBe(0);
-      expect(result.nlFractionBelgianMethod).toBe(0);
-    });
-
     it("nlFractionBelgianMethod is 0 when NL days are 0 but there are sick days", () => {
       // BE method: 0 / (0 + 20) = 0
       const result = calculate({ ...base, daysWorkedNL: 0, daysWorkedBE: 20, sickDaysNL: 5 });

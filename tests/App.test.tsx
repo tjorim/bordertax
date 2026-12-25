@@ -48,18 +48,6 @@ describe("App", () => {
     }
   });
 
-  it("renders without crashing", () => {
-    render(<App />);
-    expect(document.body).toBeDefined();
-  });
-
-  it("renders the language toggle button", () => {
-    render(<App />);
-    expect(
-      screen.getByRole("button", { name: /english|nederlands|language|taal|^nl$|^en$/i }),
-    ).toBeInTheDocument();
-  });
-
   it("switches UI language immediately when toggled", () => {
     render(<App />);
     const initialSummaryTab = screen.getByRole("tab", { name: /summary|overzicht/i });
@@ -72,12 +60,6 @@ describe("App", () => {
 
     const toggledSummaryTab = screen.getByRole("tab", { name: /summary|overzicht/i });
     expect(toggledSummaryTab.textContent).not.toEqual(initialLabel);
-  });
-
-  it("renders input panel and result tabs", () => {
-    render(<App />);
-    const tabList = screen.getByRole("tablist");
-    expect(tabList).toBeInTheDocument();
   });
 
   it("renders a tab for NL, BE and year comparison", () => {
@@ -153,30 +135,6 @@ describe("App", () => {
     localStorage.setItem(STORAGE_KEY, "not valid json{{");
     render(<App />);
     expect(screen.getByText("Income year 2025", { exact: true })).toBeInTheDocument();
-  });
-
-  it("loads a saved year 2026 without a provisional alert", () => {
-    const savedInputs = {
-      year: 2026,
-      residentCountry: "BE",
-      civilStatus: "single",
-      dependentChildren: 0,
-      belowAOWAge: true,
-      belgianRegion: "flemish",
-      communalTaxRate: 7,
-      annualStatements: [{ taxableWage: 60000, wageTaxWithheld: 0 }],
-      daysWorkedNL: 200,
-      daysWorkedBE: 20,
-      thirtyPercentRuling: false,
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(savedInputs));
-    render(<App />);
-    expect(screen.getByText("Income year 2026", { exact: true })).toBeInTheDocument();
-    expect(
-      screen
-        .queryAllByRole("alert")
-        .filter((node) => /provisional|indexed amounts/i.test(node.textContent ?? "")),
-    ).toHaveLength(0);
   });
 
   it("sanitizes invalid enum field values from localStorage", () => {

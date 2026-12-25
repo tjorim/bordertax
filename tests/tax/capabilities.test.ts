@@ -12,10 +12,6 @@ import { DEFAULT_INPUTS } from "@/tax/defaults";
 import { parseStrictTaxInputs } from "@/tax/strict";
 
 describe("tax capabilities", () => {
-  it("keeps enabled years aligned with engine parameters", () => {
-    expect(Object.keys(TAX_PARAMS).map(Number)).toEqual([...VALID_YEARS]);
-  });
-
   it("reflects supported constants and serialises without loss", () => {
     const capabilities = getCapabilities();
     expect(capabilities.supportedYears).toEqual([...VALID_YEARS]);

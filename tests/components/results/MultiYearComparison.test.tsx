@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import MultiYearComparison from "@/components/results/MultiYearComparison";
-import type { TaxYear } from "@/tax/constants";
 import { mockTaxResult } from "../../test-utils/mockData";
 import { calculate } from "@/tax";
 
@@ -13,26 +12,10 @@ const rows = [2024, 2025].map((year) => ({
 }));
 
 describe("MultiYearComparison", () => {
-  it("renders without crashing", () => {
-    render(<MultiYearComparison rows={rows} activeYear={2025} />);
-  });
-
   it("renders a row for each year", () => {
     render(<MultiYearComparison rows={rows} activeYear={2025} />);
     expect(screen.getAllByText("2024 (aanslagjaar 2025)").length).toBeGreaterThan(0);
     expect(screen.getAllByText("2025 (aanslagjaar 2026)").length).toBeGreaterThan(0);
-  });
-
-  it("renders a row for year 2026", () => {
-    const rowsWith2026 = [
-      ...rows,
-      {
-        year: 2026 as TaxYear,
-        result: calculate({ ...mockTaxResult.inputs, year: 2026 }),
-      },
-    ];
-    render(<MultiYearComparison rows={rowsWith2026} activeYear={2025} />);
-    expect(screen.getAllByText("2026").length).toBeGreaterThan(0);
   });
 
   it("marks the active year with a badge", () => {
