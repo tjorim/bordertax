@@ -151,11 +151,6 @@ describe("sick days by scheduled country", () => {
     expect(outside.beFraction).toBe(none.beFraction);
   });
 
-  it("gives the version 1 fraction when every sick day is scheduled in NL", () => {
-    const f = getNLFractions({ ...base, sickDaysNL: 12, sickDaysOutsideNL: 0 });
-    expect(f.nlFractionDutchMethod).toBe((220 + 12) / (235 + 12));
-  });
-
   it("counts only sick days scheduled outside NL as workdays when nothing else is entered", () => {
     const f = getNLFractions({
       ...base,

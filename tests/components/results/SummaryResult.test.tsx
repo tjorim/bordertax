@@ -18,11 +18,6 @@ describe("SummaryResult", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders without crashing", () => {
-    const onReset = vi.fn();
-    render(<SummaryResult result={mockTaxResult} onResetInputs={onReset} />);
-  });
-
   it("shows copy and reset buttons", () => {
     const onReset = vi.fn();
     render(<SummaryResult result={mockTaxResult} onResetInputs={onReset} />);

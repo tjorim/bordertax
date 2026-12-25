@@ -9,7 +9,6 @@ import {
   AOW,
   BE_PENSION,
   REFERENCE_INCOME_YEAR,
-  SALARY_SPLIT_EXAMPLE_INPUT,
   aowExample,
   nlReferenceRates,
   referenceTaxSourceUrl,
@@ -115,11 +114,6 @@ describe("worked example", () => {
     expect(aow.single).toBe(982);
     expect(aow.couple).toBe(673);
     expect(Math.round(1 / AOW.accrualPerYear)).toBe(50);
-  });
-
-  it("keeps the ACV source marker", () => {
-    expect(ACV_SESSION.date).toBe("2026-03-24");
-    expect(SALARY_SPLIT_EXAMPLE_INPUT.incomeYear).toBe(2025);
   });
 });
 

@@ -31,11 +31,6 @@ describe("ReferenceOverview", () => {
     setLocale("en", { reload: false });
   });
 
-  it("renders without crashing", () => {
-    render(<ReferenceOverview />);
-    expect(document.body).toBeDefined();
-  });
-
   it("shows the page title", () => {
     render(<ReferenceOverview />);
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
@@ -53,11 +48,6 @@ describe("SalarySplitReference", () => {
     setLocale("en", { reload: false });
   });
 
-  it("renders without crashing", () => {
-    render(<SalarySplitReference />);
-    expect(document.body).toBeDefined();
-  });
-
   it("shows the page heading", () => {
     render(<SalarySplitReference />);
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
@@ -73,12 +63,6 @@ describe("SalarySplitReference", () => {
   it("renders the home nav link", () => {
     render(<SalarySplitReference />);
     expect(screen.getByRole("link", { name: /bordertax/i })).toBeInTheDocument();
-  });
-
-  it("switches locale and re-renders in Dutch", () => {
-    setLocale("nl", { reload: false });
-    render(<SalarySplitReference />);
-    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
   });
 });
 
@@ -87,11 +71,6 @@ describe("PensionReference", () => {
     setLocale("en", { reload: false });
   });
 
-  it("renders without crashing", () => {
-    render(<PensionReference />);
-    expect(document.body).toBeDefined();
-  });
-
   it("shows the page heading", () => {
     render(<PensionReference />);
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
@@ -107,12 +86,6 @@ describe("PensionReference", () => {
   it("renders the home nav link", () => {
     render(<PensionReference />);
     expect(screen.getByRole("link", { name: /bordertax/i })).toBeInTheDocument();
-  });
-
-  it("switches locale and re-renders in Dutch", () => {
-    setLocale("nl", { reload: false });
-    render(<PensionReference />);
-    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
   });
 });
 

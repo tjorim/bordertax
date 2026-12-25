@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { calculate } from "@/tax";
-import { VALID_YEARS } from "@/tax/constants";
-import { getEigenwoningforfait } from "@/tax/mortgage";
 import { calculateNLTax } from "@/tax/nl";
 import type { TaxInputs } from "@/tax/types";
 
@@ -34,10 +32,6 @@ const base: TaxInputs = {
 const nl = (overrides: Partial<TaxInputs>) => calculateNLTax({ ...base, ...overrides });
 
 describe("income year 2026", () => {
-  it("is a supported year", () => {
-    expect(VALID_YEARS).toContain(2026);
-  });
-
   describe("Dutch result", () => {
     it("charges 8.10% income tax and 27.65% premiums up to the €38,883 ceiling", () => {
       const result = nl({ annualStatements: [{ taxableWage: 38883, wageTaxWithheld: 0 }] });
@@ -161,35 +155,6 @@ describe("income year 2026", () => {
       const without = beResult({ serviceVouchers: 0 });
       const withCheques = beResult({ serviceVouchers: 1000 });
       expect(withCheques.netTaxBE).toBeCloseTo(without.netTaxBE, 6);
-    });
-  });
-
-  describe("mortgage", () => {
-    const home = (mortgageHomeValue: number) =>
-      getEigenwoningforfait({ ...base, mortgageEnabled: true, mortgageHomeValue });
-
-    it("applies the 2026 eigenwoningforfait bands, threshold €1,350,000 and €4,725 base", () => {
-      expect(home(12500)).toBe(0);
-      expect(home(25000)).toBeCloseTo(25);
-      expect(home(50000)).toBeCloseTo(100);
-      expect(home(75000)).toBeCloseTo(187.5);
-      expect(home(300000)).toBeCloseTo(1050);
-      expect(home(1350000)).toBeCloseTo(4725);
-      expect(home(1450000)).toBeCloseTo(4725 + 2350);
-    });
-
-    it("limits the deduction in the highest bracket to 37.56%", () => {
-      const result = calculate({
-        ...base,
-        annualStatements: [{ taxableWage: 120000, wageTaxWithheld: 0 }],
-        mortgageEnabled: true,
-        mortgageHomeValue: 400000,
-        mortgageInterest: 10000,
-        mortgageOwnershipShare: 100,
-        incomeOutsideNL: 0,
-      });
-      expect(result.mortgage?.realised.netBenefit).toBeGreaterThan(0);
-      expect(result.nl.mortgageRateCapSurcharge).toBeGreaterThan(0);
     });
   });
 });

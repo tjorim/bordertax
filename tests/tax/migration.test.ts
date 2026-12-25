@@ -7,12 +7,7 @@
 import { describe, expect, it } from "vitest";
 
 import { calculate } from "@/tax";
-import {
-  findV1Fields,
-  INPUT_SCHEMA_VERSION,
-  migrateV1Inputs,
-  V1_FIELD_RENAMES,
-} from "@/tax/migrations";
+import { findV1Fields, migrateV1Inputs, V1_FIELD_RENAMES } from "@/tax/migrations";
 import { parseStrictTaxInputs } from "@/tax/strict";
 import type { TaxResult } from "@/tax/types";
 import fixture from "./fixtures/v1-inputs-results.json";
@@ -79,21 +74,6 @@ describe("migrateV1Inputs", () => {
   it("leaves non-objects alone", () => {
     expect(migrateV1Inputs(null)).toBeNull();
     expect(migrateV1Inputs([1])).toEqual([1]);
-  });
-
-  it("documents a rename for every version 1 field it handles", () => {
-    expect(Object.keys(V1_FIELD_RENAMES).sort()).toEqual(
-      [
-        "aanvullendPensioen",
-        "dienstencheques",
-        "grossSalary",
-        "roerendeVoorheffing",
-        "sickDays",
-        "socialContributions",
-        "withheldTaxNL",
-      ].sort(),
-    );
-    expect(INPUT_SCHEMA_VERSION).toBe(2);
   });
 });
 

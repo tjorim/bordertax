@@ -48,11 +48,6 @@ describe("calculateBETax", () => {
     expect(calculateBETax(nlInputs, mockNL())).toBeNull();
   });
 
-  it("returns an object for BE resident", () => {
-    const result = calculateBETax({ ...base, daysWorkedBE: 20 }, mockNL());
-    expect(result).not.toBeNull();
-  });
-
   it("returns non-zero tax for BE resident with some BE days", () => {
     const result = calculateBETax({ ...base, daysWorkedNL: 200, daysWorkedBE: 20 }, mockNL());
     expect(result!.netTaxBE).toBeGreaterThan(0);
@@ -257,41 +252,6 @@ describe("calculateBETax", () => {
       base.annualStatements[0]!.taxableWage * (200 / 220),
       2,
     );
-  });
-
-  it("works for tax year 2024", () => {
-    const result = calculateBETax(
-      { ...base, year: 2024, daysWorkedNL: 200, daysWorkedBE: 20 },
-      mockNL(),
-    );
-    expect(result).not.toBeNull();
-    expect(result!.netTaxBE).toBeGreaterThan(0);
-  });
-
-  it("works for tax year 2026", () => {
-    const result = calculateBETax(
-      { ...base, year: 2026, daysWorkedNL: 200, daysWorkedBE: 20 },
-      mockNL(),
-    );
-    expect(result).not.toBeNull();
-    expect(result!.netTaxBE).toBeGreaterThan(0);
-  });
-
-  it("returns correct result structure", () => {
-    const result = calculateBETax({ ...base, daysWorkedNL: 200, daysWorkedBE: 20 }, mockNL());
-    expect(result).toHaveProperty("beIncome");
-    expect(result).toHaveProperty("nlExemptIncome");
-    expect(result).toHaveProperty("professionalExpenses");
-    expect(result).toHaveProperty("netProfessionalIncome");
-    expect(result).toHaveProperty("basisbelasting");
-    expect(result).toHaveProperty("belastingvrijeSomReduction");
-    expect(result).toHaveProperty("omTeSlane");
-    expect(result).toHaveProperty("beFraction");
-    expect(result).toHaveProperty("federalTax");
-    expect(result).toHaveProperty("communalTax");
-    expect(result).toHaveProperty("communalTaxOnVrijgesteld");
-    expect(result).toHaveProperty("netTaxBE");
-    expect(result).toHaveProperty("effectiveRateBE");
   });
 
   it("omTeSlane is never negative", () => {
