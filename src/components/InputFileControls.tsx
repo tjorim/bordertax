@@ -37,7 +37,7 @@ function download(json: string, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-export function ExportInputsButton({ inputs }: { inputs: TaxInputs }) {
+export function ExportInputsButton({ getInputs }: { getInputs: () => TaxInputs }) {
   const [failed, setFailed] = useState(false);
   return (
     <>
@@ -45,7 +45,7 @@ export function ExportInputsButton({ inputs }: { inputs: TaxInputs }) {
         variant="outline-secondary"
         size="sm"
         onClick={() => {
-          const file = serializeInputFile(inputs);
+          const file = serializeInputFile(getInputs());
           setFailed(!file.ok);
           if (file.ok) download(file.json, file.filename);
         }}

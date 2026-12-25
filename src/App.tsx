@@ -1,6 +1,6 @@
 import { ArrowUpIcon, TriangleAlertIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formOptions, useForm, useSelector, type ReactFormType } from "@tanstack/react-form";
+import { formOptions, useForm, useSelector, type ReactForm } from "@tanstack/react-form";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ErrorBoundary, type FallbackProps } from "react-error-boundary";
 
@@ -18,8 +18,8 @@ import { getLocale } from "./paraglide/runtime.js";
 import { AppNavbar } from "./components/AppNavbar";
 import { PageFooter } from "./components/PageFooter";
 
-const taxFormOptions = formOptions({ defaultValues: DEFAULT_INPUTS });
-export type TaxFormApi = ReactFormType<typeof taxFormOptions>;
+export const taxFormOptions = formOptions({ defaultValues: DEFAULT_INPUTS });
+export type TaxFormApi = ReactForm<typeof taxFormOptions>;
 
 function toPersistedInputs(inputs: TaxInputs): PersistedInputs {
   return PersistedInputsSchema.parse(inputs);
@@ -82,7 +82,7 @@ function scrollToAndFocus(id: string) {
 
 export default function App() {
   const [initialValues] = useState(loadInitialInputs);
-  const form = useForm({ defaultValues: initialValues });
+  const form = useForm({ ...taxFormOptions, defaultValues: initialValues });
   const rawValues = useSelector(form.atom, (s) => s.values);
   const inputs = useMemo(() => {
     const parsed = TaxInputSchema.safeParse(rawValues);

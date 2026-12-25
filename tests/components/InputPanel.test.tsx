@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { useForm } from "@tanstack/react-form";
 
 import InputPanel from "@/components/InputPanel";
-import type { TaxFormApi } from "@/App";
+import { taxFormOptions, type TaxFormApi } from "@/App";
 import { fieldError } from "@/components/fields/NumberField";
 import type { TaxInputs } from "@/tax/types";
 import { setLocale } from "@/paraglide/runtime";
@@ -13,8 +13,8 @@ function renderInputPanel(overrides: Partial<TaxInputs> = {}) {
   let formInstance!: TaxFormApi;
 
   function Wrapper() {
-    const form = useForm({ defaultValues: { ...mockInputs, ...overrides } });
-    formInstance = form as TaxFormApi;
+    const form = useForm({ ...taxFormOptions, defaultValues: { ...mockInputs, ...overrides } });
+    formInstance = form;
     return <InputPanel form={formInstance} />;
   }
 
