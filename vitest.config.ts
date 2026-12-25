@@ -3,20 +3,26 @@ import reactPlugin from "@vitejs/plugin-react";
 import { resolve } from "node:path";
 import { defineConfig } from "vitest/config";
 
+// Vitest gets a copy of its own: it empties the directory it compiles to, which broke a type check, build or browser test
+// that used `src/paraglide` at the same time or after it.
+const paraglideTestDir = resolve(__dirname, ".vitest/paraglide");
+
 export default defineConfig({
   plugins: [
     // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- paraglide plugin types don't match vitest's plugin type
     paraglideVitePlugin({
       project: "./project.inlang",
-      outdir: "./src/paraglide",
+      outdir: paraglideTestDir,
       strategy: ["localStorage", "preferredLanguage", "baseLocale"],
     }) as any,
     reactPlugin(),
   ],
   resolve: {
-    alias: {
-      "@": resolve(__dirname, "src"),
-    },
+    alias: [
+      // Most of `src` imports the translations with a relative path; both forms must reach the same copy.
+      { find: /^(?:@|\.{1,2}(?:\/\.\.)*)\/paraglide(\/|$)/, replacement: `${paraglideTestDir}$1` },
+      { find: "@", replacement: resolve(__dirname, "src") },
+    ],
   },
   test: {
     environment: "happy-dom",
