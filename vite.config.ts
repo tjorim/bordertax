@@ -3,10 +3,25 @@ import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import tailwindcss from "@tailwindcss/vite";
 import reactPlugin from "@vitejs/plugin-react";
 import { resolve } from "node:path";
-import { defineConfig } from "vite";
+import { defineConfig } from "vite-plus";
 import { themeInitPlugin } from "./scripts/theme-init.ts";
 
 export default defineConfig(({ command }) => ({
+  // `vp lint` and `vp fmt` read these two blocks. They ignore `oxlint.config.ts` and `.oxfmtrc.json`.
+  lint: {
+    plugins: ["react"],
+    jsPlugins: ["@shadcn/lint"],
+    ignorePatterns: ["dist/**", "build/**", "coverage/**", "node_modules/**", "src/paraglide/**"],
+    rules: {
+      "shadcn/no-arbitrary-values": "error",
+      "shadcn/no-raw-colors": "error",
+      "shadcn/no-inline-styles": "error",
+      "shadcn/no-unknown-classes": "error",
+    },
+  },
+  fmt: {
+    ignorePatterns: ["**/node_modules", "**/dist", "**/build", "**/coverage"],
+  },
   resolve: {
     alias: {
       "@": resolve(import.meta.dirname, "src"),

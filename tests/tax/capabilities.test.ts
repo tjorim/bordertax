@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { getCapabilities } from "@/tax/capabilities";
 import {
   MORTGAGE_QUALIFYING_MIN_NL_PERCENT,

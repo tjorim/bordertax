@@ -28,7 +28,7 @@ Linux is useful engine coverage; it does not replace testing Safari on Apple dev
 baseline and gives its dev dependency cache a separate directory. For example:
 
 ```sh
-pnpm exec vite build -c vite.compatibility.config.ts --outDir node_modules/.compatibility-react-dist
+pnpm exec vp build -c vite.compatibility.config.ts --outDir node_modules/.compatibility-react-dist
 ```
 
 Do not run multiple commands which generate Paraglide output in the same package
@@ -77,7 +77,7 @@ measurement before claiming performance parity across all apps.
 
 To reproduce the Bordertax lab benchmark, build the native baseline above and run
 `pnpm build` for Redact, sequentially. In separate terminals serve the native build
-with `pnpm exec vite preview --outDir node_modules/.compatibility-react-dist --port 4201 --strictPort`
-and Redact with `pnpm exec vite preview --port 4202 --strictPort`, then run
+with `pnpm exec vp preview --outDir node_modules/.compatibility-react-dist --port 4201 --strictPort`
+and Redact with `pnpm exec vp preview --port 4202 --strictPort`, then run
 `node scripts/runtime-benchmark.mjs`. The JSON output goes to
 `/tmp/redact-runtime-benchmark.json`. Stop unrelated browser/build workloads first.

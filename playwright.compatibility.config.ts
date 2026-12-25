@@ -21,7 +21,7 @@ export default defineConfig({
   webServer: process.env.COMPATIBILITY_BASE_URL
     ? undefined
     : {
-        command: "pnpm build && pnpm exec vite preview --port 4190 --strictPort --no-open",
+        command: "pnpm build && pnpm exec vp preview --port 4190 --strictPort --no-open",
         url: baseURL,
         reuseExistingServer: false,
         timeout: 120_000,

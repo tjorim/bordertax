@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it } from "vite-plus/test";
 import { catalogueErrors } from "./check-message-parity.mjs";
 
 it("rejects missing keys and inputs, including declaration-only plural inputs", () => {

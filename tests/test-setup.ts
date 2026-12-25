@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { beforeEach } from "vitest";
+import { beforeEach } from "vite-plus/test";
 
 // happy-dom does not properly initialise localStorage, which causes the
 // paraglide locale runtime to throw. Provide a minimal in-memory stub.

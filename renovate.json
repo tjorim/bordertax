@@ -1,6 +1,10 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>tjorim/renovate-config", "github>tjorim/renovate-config:js"],
+  "extends": [
+    "github>tjorim/renovate-config",
+    "github>tjorim/renovate-config:js",
+    "group:vitePlus"
+  ],
   "packageRules": [
     {
       "description": ["rolldown ships per-platform @rolldown/binding-* packages that move with it"],

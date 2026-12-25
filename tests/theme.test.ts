@@ -1,6 +1,6 @@
 import type { DetachedWindowAPI } from "happy-dom";
 import { runInNewContext } from "node:vm";
-import { describe, expect, it, vi, afterEach } from "vitest";
+import { describe, expect, it, vi, afterEach } from "vite-plus/test";
 import { themeBootScript } from "../scripts/theme-init";
 import { applyTheme, loadTheme, THEME_KEY } from "../src/theme";
 
