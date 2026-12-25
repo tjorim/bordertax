@@ -307,7 +307,7 @@ importers:
         specifier: ^5.51.4
         version: 5.51.4
       typescript:
-        specifier: ^7.0.2
+        specifier: ^7.1.2
         version: 7.1.2
       vite:
         specifier: ^8.4.4
