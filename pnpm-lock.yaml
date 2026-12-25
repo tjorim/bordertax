@@ -241,7 +241,7 @@ importers:
         specifier: ^4.6.4
         version: 4.6.4
       '@playwright/test':
-        specifier: ^1.66.0
+        specifier: ^1.66.1
         version: 1.66.1
       '@shadcn/lint':
         specifier: ^0.2.5
