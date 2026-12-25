@@ -37,7 +37,7 @@ import { cn } from "@/lib/utils";
 import { z } from "zod";
 
 import { VALID_YEARS, isThirtyPercentRulingSupportedResident } from "../tax/constants";
-import type { TaxFormApi } from "../App";
+import type { TaxFormApi } from "../lib/taxForm";
 import type { TaxInputs } from "../tax/types";
 import { BELGIAN_CODES, MAX_ANNUAL_STATEMENTS } from "../tax/schema";
 import { sumAnnualStatements } from "../tax/statements";
