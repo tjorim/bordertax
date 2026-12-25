@@ -9,7 +9,7 @@ import { themeInitPlugin } from "./scripts/theme-init.ts";
 export default defineConfig(({ command }) => ({
   resolve: {
     alias: {
-      "@": resolve(__dirname, "src"),
+      "@": resolve(import.meta.dirname, "src"),
     },
   },
   plugins: [
