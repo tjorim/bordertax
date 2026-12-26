@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import WFHRatioChart from "@/components/results/WFHRatioChart";
 import { DEFAULT_INPUTS } from "@/tax/defaults";
 import { calculate } from "@/tax";

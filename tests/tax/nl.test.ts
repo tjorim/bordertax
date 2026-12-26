@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { calculateNLTax } from "@/tax/nl";
 import type { TaxInputs } from "@/tax/types";

@@ -1,5 +1,5 @@
 import { redact } from "@tanstack/redact/vite";
-import { defineConfig } from "vitest/config";
+import { defineConfig } from "vite-plus";
 import base from "./vitest.config";
 
 export default defineConfig(async (env) => {

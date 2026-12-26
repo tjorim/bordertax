@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { calculateTax, compareTax, createServer, inputSchema } from "../../mcp/server";
 import { calculate } from "../../src/tax/index";
 import { DEFAULT_INPUTS } from "../../src/tax/defaults";

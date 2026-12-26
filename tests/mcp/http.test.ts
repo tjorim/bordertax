@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { once } from "node:events";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { startHttpServer } from "../../mcp/http";
 import { calculate } from "../../src/tax/index";
 import { DEFAULT_INPUTS } from "../../src/tax/defaults";

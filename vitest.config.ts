@@ -1,7 +1,7 @@
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import reactPlugin from "@vitejs/plugin-react";
 import { resolve } from "node:path";
-import { defineConfig } from "vitest/config";
+import { defineConfig } from "vite-plus";
 
 // Vitest gets a copy of its own: it empties the directory it compiles to, which broke a type check, build or browser test
 // that used `src/paraglide` at the same time or after it.

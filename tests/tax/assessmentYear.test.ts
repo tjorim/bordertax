@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import * as m from "@/paraglide/messages.js";
 import { setLocale } from "@/paraglide/runtime.js";
 import { assessmentYear, yearParams } from "@/tax/assessmentYear";

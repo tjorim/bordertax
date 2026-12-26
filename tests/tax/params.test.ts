@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { VALID_YEARS } from "@/tax/constants";
 import { EIGENWONINGFORFAIT, TAX_PARAMS } from "@/tax/params";
 import type { AKStage, NLYearParams } from "@/tax/params";

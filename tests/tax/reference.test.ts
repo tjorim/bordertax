@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { VALID_YEARS, MORTGAGE_QUALIFYING_MIN_NL_PERCENT } from "@/tax/constants";
 import { TAX_PARAMS } from "@/tax/params";

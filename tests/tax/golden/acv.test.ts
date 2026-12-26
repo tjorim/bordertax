@@ -11,7 +11,7 @@
  * documents that the engine's own estimate is now about 1,100 euro above ACV's refund (credit
  * bases, docs/tax-model.md).
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { calculate } from "@/tax";
 import { parseStrictTaxInputs } from "@/tax/strict";

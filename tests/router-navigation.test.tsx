@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { RouterProvider } from "@tanstack/react-router";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 vi.mock("@/paraglide/runtime", async (importOriginal) => {
   const actual = (await importOriginal()) as Record<string, unknown>;

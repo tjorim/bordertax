@@ -4,7 +4,7 @@
  * inputs (sick days, deductions, mortgage, assessment figures, zero workdays). The full results were
  * also compared field by field when the change was made; they differed only in the renamed fields.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { calculate } from "@/tax";
 import { findV1Fields, migrateV1Inputs, V1_FIELD_RENAMES } from "@/tax/migrations";

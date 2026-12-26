@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { ImportInputsButton } from "@/components/InputFileControls";
 import { INPUT_FILE_FORMAT, serializeInputFile } from "@/tax/inputFile";
 import { setLocale } from "@/paraglide/runtime";

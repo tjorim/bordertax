@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { VALID_YEARS } from "@/tax/constants";
 import { DEFAULT_INPUTS } from "@/tax/defaults";

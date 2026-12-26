@@ -65,7 +65,7 @@ record the exact upstream snapshot and decision:
 
 ```sh
 pnpm ui:record popover --note "Keep local tokens; reviewed upstream focus fix; keyboard and browser checks passed."
-pnpm exec oxfmt ui-maintenance.json ui-upstream.json
+pnpm exec vp fmt ui-maintenance.json ui-upstream.json
 pnpm ui:check
 ```
 
