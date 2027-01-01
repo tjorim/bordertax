@@ -58,7 +58,7 @@
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@tanstack/charts": "^1.5.1",
     "@tanstack/react-form": "2.0.0-alpha.4",
-    "@tanstack/react-router": "^1.171.0",
+    "@tanstack/react-router": "^1.172.1",
     "@tanstack/react-table": "^9.3.8",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
